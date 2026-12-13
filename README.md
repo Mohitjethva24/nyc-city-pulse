@@ -10,6 +10,40 @@ joined with daily weather, built on Databricks (Free Edition) with the **medalli
 2. How quickly do city agencies close requests?
 3. Does the weather change what New Yorkers complain about?
 
+## Dashboard
+
+A Databricks AI/BI dashboard built on the three Gold tables. Data: 98,454 NYC 311 requests from
+14 to 22 September 2026.
+
+### Overview and question 1: what do people complain about in each borough?
+
+![Dashboard overview: KPIs and top complaints by borough](docs/images/dashboard_overview.png)
+
+The top row shows the scale of the data: **98.45K requests** over 9 days, about **10.9K a day**, and
+**3 rainy days**. The bar chart shows the top 10 complaint types in each borough, coloured by borough.
+**Illegal Parking is the number one complaint in every borough** (Brooklyn 6,615, Queens 4,918).
+Residential noise is second in four boroughs, while in Queens it is Blocked Driveway, another
+parking problem. A borough filter lets you compare one borough against another.
+
+### Question 2: how fast do agencies close requests?
+
+![Agency response times](docs/images/dashboard_agencies.png)
+
+The chart shows the **median hours to close** a request for each agency, and the table adds request counts,
+how many are still open, and the 90th percentile. **NYPD closes half of its requests within 1.6 hours**, while
+HPD (housing) takes about 172 hours and Parks about 257 hours. Medians are used instead of averages because a few
+very slow requests would distort an average. The "not closed yet" column matters: Parks still had 1,705 open
+requests, so its real median will grow as they close.
+
+### Question 3: does rain change complaint volume?
+
+![Requests per day and weather](docs/images/dashboard_weather.png)
+
+Each bar is one day, coloured by weather (blue = rainy, orange = dry). Rainy days averaged about **10.2K requests**
+against **11.3K on dry days**. This is a hint, not a conclusion: there are only 9 days of data, and the rainiest day
+(20 September) was a Sunday, when complaint volume is lower anyway. More days are needed to separate the
+weather effect from the weekday effect.
+
 ## Architecture
 
 ```
