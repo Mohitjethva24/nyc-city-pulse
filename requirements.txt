@@ -1,0 +1,16 @@
+# requirements.txt
+# Python packages for the local side of the pipeline (extract, upload, tests).
+# Code that runs inside Databricks uses the runtime's own libraries instead.
+# Install with:  pip install -r requirements.txt
+
+# HTTP calls to the NYC 311 (Socrata) and Open-Meteo APIs.
+requests>=2.31
+
+# Loads DATABRICKS_HOST / DATABRICKS_TOKEN from the local .env file.
+python-dotenv>=1.0
+
+# Official Databricks SDK, used to upload the daily JSON files to the Volume.
+databricks-sdk>=0.30
+
+# Unit tests for the extract and transformation helpers.
+pytest>=8.0

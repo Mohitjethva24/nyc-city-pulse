@@ -1,0 +1,36 @@
+# .gitignore
+# Keeps secrets, local data and tool caches out of the repository.
+
+# --- Secrets ---------------------------------------------------------------
+# .env holds the Databricks host and token. It must never be committed.
+.env
+*.env
+!.env.example
+
+# --- Python ----------------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# --- Local pipeline data ---------------------------------------------------
+# Raw JSON files downloaded by the extract scripts before they are uploaded
+# to the Databricks Volume. They are large and can be re-downloaded anytime.
+data/
+# Remembers the last date we extracted (used for incremental loads).
+state.json
+
+# --- Databricks ------------------------------------------------------------
+# Local cache created by Databricks Asset Bundles on deploy.
+.databricks/
+
+# --- Local project notes ---------------------------------------------------
+# Personal working instructions for this repo, not part of the project itself.
+CLAUDE.md
+
+# --- Editors and OS --------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
