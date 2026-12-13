@@ -57,22 +57,31 @@
               ]
             }
           },
-          "position": {"x": 0, "y": 0, "width": 12, "height": 2}
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
         },
         {
           "widget": {
             "name": "kpi-total-requests",
-            "queries": [{
-              "name": "main_query",
-              "query": {
-                "datasetName": "ds_daily",
-                "fields": [
-                  {"name": "sum(requests)", "expression": "SUM(`requests`)"},
-                  {"name": "daily(created_day)", "expression": "DATE_TRUNC(\"DAY\", `created_day`)"}
-                ],
-                "disaggregated": false
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_daily",
+                  "fields": [
+                    {
+                      "name": "sum(requests)",
+                      "expression": "SUM(`requests`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
               }
-            }],
+            ],
             "spec": {
               "version": 2,
               "widgetType": "counter",
@@ -80,29 +89,47 @@
                 "value": {
                   "fieldName": "sum(requests)",
                   "displayName": "Total requests",
-                  "format": {"type": "number", "abbreviation": "compact", "decimalPlaces": {"type": "max", "places": 1}}
-                },
-                "period": {"fieldName": "daily(created_day)"}
+                  "format": {
+                    "type": "number",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
               },
-              "frame": {"showTitle": true, "title": "Total requests"}
+              "frame": {
+                "showTitle": true,
+                "title": "Total requests"
+              }
             }
           },
-          "position": {"x": 0, "y": 2, "width": 4, "height": 3}
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
         },
         {
           "widget": {
             "name": "kpi-avg-per-day",
-            "queries": [{
-              "name": "main_query",
-              "query": {
-                "datasetName": "ds_daily",
-                "fields": [
-                  {"name": "avg(requests)", "expression": "AVG(`requests`)"},
-                  {"name": "daily(created_day)", "expression": "DATE_TRUNC(\"DAY\", `created_day`)"}
-                ],
-                "disaggregated": false
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_daily",
+                  "fields": [
+                    {
+                      "name": "avg(requests)",
+                      "expression": "AVG(`requests`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
               }
-            }],
+            ],
             "spec": {
               "version": 2,
               "widgetType": "counter",
@@ -110,28 +137,46 @@
                 "value": {
                   "fieldName": "avg(requests)",
                   "displayName": "Requests per day",
-                  "format": {"type": "number-plain", "decimalPlaces": {"type": "max", "places": 0}}
-                },
-                "period": {"fieldName": "daily(created_day)"}
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
               },
-              "frame": {"showTitle": true, "title": "Average requests per day"}
+              "frame": {
+                "showTitle": true,
+                "title": "Average requests per day"
+              }
             }
           },
-          "position": {"x": 4, "y": 2, "width": 4, "height": 3}
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
         },
         {
           "widget": {
             "name": "kpi-rainy-days",
-            "queries": [{
-              "name": "main_query",
-              "query": {
-                "datasetName": "ds_daily",
-                "fields": [
-                  {"name": "sum(rainy_day)", "expression": "SUM(`rainy_day`)"}
-                ],
-                "disaggregated": false
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_daily",
+                  "fields": [
+                    {
+                      "name": "sum(rainy_day)",
+                      "expression": "SUM(`rainy_day`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
               }
-            }],
+            ],
             "spec": {
               "version": 2,
               "widgetType": "counter",
@@ -139,78 +184,141 @@
                 "value": {
                   "fieldName": "sum(rainy_day)",
                   "displayName": "Rainy days",
-                  "format": {"type": "number-plain", "decimalPlaces": {"type": "max", "places": 0}},
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  },
                   "formatTemplate": "{{ @formatted }} of 9 days"
                 }
               },
-              "frame": {"showTitle": true, "title": "Rainy days (1 mm or more)"}
+              "frame": {
+                "showTitle": true,
+                "title": "Rainy days (1 mm or more)"
+              }
             }
           },
-          "position": {"x": 8, "y": 2, "width": 4, "height": 3}
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
         },
         {
           "widget": {
             "name": "section-q1",
             "multilineTextboxSpec": {
-              "lines": ["## 1. What do people complain about in each borough?"]
+              "lines": [
+                "## 1. What do people complain about in each borough?"
+              ]
             }
           },
-          "position": {"x": 0, "y": 5, "width": 8, "height": 1}
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 8,
+            "height": 1
+          }
         },
         {
           "widget": {
             "name": "filter-borough",
-            "queries": [{
-              "name": "ds_borough",
-              "query": {
-                "datasetName": "ds_complaints",
-                "fields": [{"name": "borough", "expression": "`borough`"}],
-                "disaggregated": false
+            "queries": [
+              {
+                "name": "ds_borough",
+                "query": {
+                  "datasetName": "ds_complaints",
+                  "fields": [
+                    {
+                      "name": "borough",
+                      "expression": "`borough`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
               }
-            }],
+            ],
             "spec": {
               "version": 2,
               "widgetType": "filter-multi-select",
               "encodings": {
-                "fields": [{"fieldName": "borough", "queryName": "ds_borough", "displayName": "Borough"}]
+                "fields": [
+                  {
+                    "fieldName": "borough",
+                    "queryName": "ds_borough",
+                    "displayName": "Borough"
+                  }
+                ]
               },
-              "frame": {"showTitle": true, "title": "Borough"}
+              "frame": {
+                "showTitle": true,
+                "title": "Borough"
+              }
             }
           },
-          "position": {"x": 8, "y": 5, "width": 4, "height": 2}
+          "position": {
+            "x": 8,
+            "y": 5,
+            "width": 4,
+            "height": 2
+          }
         },
         {
           "widget": {
             "name": "complaints-by-borough",
-            "queries": [{
-              "name": "main_query",
-              "query": {
-                "datasetName": "ds_complaints",
-                "fields": [
-                  {"name": "complaint_type", "expression": "`complaint_type`"},
-                  {"name": "sum(requests)", "expression": "SUM(`requests`)"},
-                  {"name": "borough", "expression": "`borough`"}
-                ],
-                "disaggregated": false
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_complaints",
+                  "fields": [
+                    {
+                      "name": "complaint_type",
+                      "expression": "`complaint_type`"
+                    },
+                    {
+                      "name": "sum(requests)",
+                      "expression": "SUM(`requests`)"
+                    },
+                    {
+                      "name": "borough",
+                      "expression": "`borough`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
               }
-            }],
+            ],
             "spec": {
               "version": 3,
               "widgetType": "bar",
               "encodings": {
                 "x": {
-                  "scale": {"type": "quantitative"},
-                  "fields": [{"fieldName": "sum(requests)", "displayName": "Requests"}]
+                  "fieldName": "sum(requests)",
+                  "displayName": "Requests",
+                  "scale": {
+                    "type": "quantitative"
+                  }
                 },
                 "y": {
                   "fieldName": "complaint_type",
                   "displayName": "Complaint type",
-                  "scale": {"type": "categorical", "sort": {"by": "value"}}
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
                 },
                 "color": {
                   "fieldName": "borough",
                   "displayName": "Borough",
-                  "scale": {"type": "categorical"}
+                  "scale": {
+                    "type": "categorical"
+                  }
                 }
               },
               "frame": {
@@ -221,7 +329,12 @@
               }
             }
           },
-          "position": {"x": 0, "y": 6, "width": 8, "height": 8}
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 8,
+            "height": 8
+          }
         },
         {
           "widget": {
@@ -234,43 +347,75 @@
               ]
             }
           },
-          "position": {"x": 8, "y": 7, "width": 4, "height": 7}
+          "position": {
+            "x": 8,
+            "y": 7,
+            "width": 4,
+            "height": 7
+          }
         },
         {
           "widget": {
             "name": "section-q2",
             "multilineTextboxSpec": {
-              "lines": ["## 2. How fast do agencies close requests?"]
+              "lines": [
+                "## 2. How fast do agencies close requests?"
+              ]
             }
           },
-          "position": {"x": 0, "y": 14, "width": 12, "height": 1}
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 12,
+            "height": 1
+          }
         },
         {
           "widget": {
             "name": "agency-median-hours",
-            "queries": [{
-              "name": "main_query",
-              "query": {
-                "datasetName": "ds_agency_chart",
-                "fields": [
-                  {"name": "agency", "expression": "`agency`"},
-                  {"name": "median_hours_to_close", "expression": "`median_hours_to_close`"}
-                ],
-                "disaggregated": true
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_agency_chart",
+                  "fields": [
+                    {
+                      "name": "agency",
+                      "expression": "`agency`"
+                    },
+                    {
+                      "name": "median_hours_to_close",
+                      "expression": "`median_hours_to_close`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
               }
-            }],
+            ],
             "spec": {
               "version": 3,
               "widgetType": "bar",
               "encodings": {
                 "x": {
-                  "scale": {"type": "quantitative"},
-                  "fields": [{"fieldName": "median_hours_to_close", "displayName": "Median hours to close"}]
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "median_hours_to_close",
+                      "displayName": "Median hours to close"
+                    }
+                  ]
                 },
                 "y": {
                   "fieldName": "agency",
                   "displayName": "Agency",
-                  "scale": {"type": "categorical", "sort": {"by": "value"}}
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
                 }
               },
               "frame": {
@@ -281,119 +426,240 @@
               }
             }
           },
-          "position": {"x": 0, "y": 15, "width": 6, "height": 7}
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 6,
+            "height": 7
+          }
         },
         {
           "widget": {
             "name": "agency-table",
-            "queries": [{
-              "name": "main_query",
-              "query": {
-                "datasetName": "ds_agency_table",
-                "fields": [
-                  {"name": "agency", "expression": "`agency`"},
-                  {"name": "requests", "expression": "`requests`"},
-                  {"name": "closed_requests", "expression": "`closed_requests`"},
-                  {"name": "not_closed_requests", "expression": "`not_closed_requests`"},
-                  {"name": "median_hours_to_close", "expression": "`median_hours_to_close`"},
-                  {"name": "p90_hours_to_close", "expression": "`p90_hours_to_close`"}
-                ],
-                "disaggregated": true
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_agency_table",
+                  "fields": [
+                    {
+                      "name": "agency",
+                      "expression": "`agency`"
+                    },
+                    {
+                      "name": "requests",
+                      "expression": "`requests`"
+                    },
+                    {
+                      "name": "closed_requests",
+                      "expression": "`closed_requests`"
+                    },
+                    {
+                      "name": "not_closed_requests",
+                      "expression": "`not_closed_requests`"
+                    },
+                    {
+                      "name": "median_hours_to_close",
+                      "expression": "`median_hours_to_close`"
+                    },
+                    {
+                      "name": "p90_hours_to_close",
+                      "expression": "`p90_hours_to_close`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
               }
-            }],
+            ],
             "spec": {
               "version": 2,
               "widgetType": "table",
               "encodings": {
                 "columns": [
-                  {"fieldName": "agency", "displayName": "Agency"},
-                  {"fieldName": "requests", "displayName": "Requests"},
-                  {"fieldName": "closed_requests", "displayName": "Closed"},
-                  {"fieldName": "not_closed_requests", "displayName": "Not closed yet"},
-                  {"fieldName": "median_hours_to_close", "displayName": "Median hours"},
-                  {"fieldName": "p90_hours_to_close", "displayName": "90% closed within (hours)"}
+                  {
+                    "fieldName": "agency",
+                    "displayName": "Agency"
+                  },
+                  {
+                    "fieldName": "requests",
+                    "displayName": "Requests"
+                  },
+                  {
+                    "fieldName": "closed_requests",
+                    "displayName": "Closed"
+                  },
+                  {
+                    "fieldName": "not_closed_requests",
+                    "displayName": "Not closed yet"
+                  },
+                  {
+                    "fieldName": "median_hours_to_close",
+                    "displayName": "Median hours"
+                  },
+                  {
+                    "fieldName": "p90_hours_to_close",
+                    "displayName": "90% closed within (hours)"
+                  }
                 ]
               },
-              "frame": {"showTitle": true, "title": "All agencies"}
+              "frame": {
+                "showTitle": true,
+                "title": "All agencies"
+              }
             }
           },
-          "position": {"x": 6, "y": 15, "width": 6, "height": 7}
+          "position": {
+            "x": 6,
+            "y": 15,
+            "width": 6,
+            "height": 7
+          }
         },
         {
           "widget": {
             "name": "section-q3",
             "multilineTextboxSpec": {
-              "lines": ["## 3. Does rain change complaint volume?"]
+              "lines": [
+                "## 3. Does rain change complaint volume?"
+              ]
             }
           },
-          "position": {"x": 0, "y": 22, "width": 12, "height": 1}
+          "position": {
+            "x": 0,
+            "y": 22,
+            "width": 12,
+            "height": 1
+          }
         },
         {
           "widget": {
             "name": "daily-requests",
-            "queries": [{
-              "name": "main_query",
-              "query": {
-                "datasetName": "ds_daily",
-                "fields": [
-                  {"name": "created_day", "expression": "`created_day`"},
-                  {"name": "sum(requests)", "expression": "SUM(`requests`)"},
-                  {"name": "day_type", "expression": "`day_type`"}
-                ],
-                "disaggregated": false
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_daily",
+                  "fields": [
+                    {
+                      "name": "created_day",
+                      "expression": "`created_day`"
+                    },
+                    {
+                      "name": "sum(requests)",
+                      "expression": "SUM(`requests`)"
+                    },
+                    {
+                      "name": "day_type",
+                      "expression": "`day_type`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
               }
-            }],
+            ],
             "spec": {
               "version": 3,
               "widgetType": "bar",
               "encodings": {
-                "x": {"fieldName": "created_day", "displayName": "Day", "scale": {"type": "temporal"}},
-                "y": {"fieldName": "sum(requests)", "displayName": "Requests", "scale": {"type": "quantitative"}},
+                "x": {
+                  "fieldName": "created_day",
+                  "displayName": "Day",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(requests)",
+                  "displayName": "Requests",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
                 "color": {
                   "fieldName": "day_type",
                   "displayName": "Weather",
                   "scale": {
                     "type": "categorical",
                     "mappings": [
-                      {"value": "Rainy", "color": "#2272B4"},
-                      {"value": "Dry", "color": "#FFA600"}
+                      {
+                        "value": "Rainy",
+                        "color": "#2272B4"
+                      },
+                      {
+                        "value": "Dry",
+                        "color": "#FFA600"
+                      }
                     ]
                   }
                 }
               },
-              "frame": {"showTitle": true, "title": "Requests per day, coloured by weather"}
+              "frame": {
+                "showTitle": true,
+                "title": "Requests per day, coloured by weather"
+              }
             }
           },
-          "position": {"x": 0, "y": 23, "width": 8, "height": 6}
+          "position": {
+            "x": 0,
+            "y": 23,
+            "width": 8,
+            "height": 6
+          }
         },
         {
           "widget": {
             "name": "rainy-vs-dry",
-            "queries": [{
-              "name": "main_query",
-              "query": {
-                "datasetName": "ds_daily",
-                "fields": [
-                  {"name": "day_type", "expression": "`day_type`"},
-                  {"name": "avg(requests)", "expression": "AVG(`requests`)"}
-                ],
-                "disaggregated": false
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_daily",
+                  "fields": [
+                    {
+                      "name": "day_type",
+                      "expression": "`day_type`"
+                    },
+                    {
+                      "name": "avg(requests)",
+                      "expression": "AVG(`requests`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
               }
-            }],
+            ],
             "spec": {
               "version": 3,
               "widgetType": "bar",
               "encodings": {
-                "x": {"fieldName": "day_type", "displayName": "Weather", "scale": {"type": "categorical"}},
-                "y": {"fieldName": "avg(requests)", "displayName": "Average requests per day", "scale": {"type": "quantitative"}},
+                "x": {
+                  "fieldName": "day_type",
+                  "displayName": "Weather",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(requests)",
+                  "displayName": "Average requests per day",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
                 "color": {
                   "fieldName": "day_type",
                   "displayName": "Weather",
                   "scale": {
                     "type": "categorical",
                     "mappings": [
-                      {"value": "Rainy", "color": "#2272B4"},
-                      {"value": "Dry", "color": "#FFA600"}
+                      {
+                        "value": "Rainy",
+                        "color": "#2272B4"
+                      },
+                      {
+                        "value": "Dry",
+                        "color": "#FFA600"
+                      }
                     ]
                   }
                 }
@@ -406,19 +672,47 @@
               }
             }
           },
-          "position": {"x": 8, "y": 23, "width": 4, "height": 6}
+          "position": {
+            "x": 8,
+            "y": 23,
+            "width": 4,
+            "height": 6
+          }
         }
       ]
     }
   ],
   "uiSettings": {
     "theme": {
-      "canvasBackgroundColor": {"light": "#F7F8FA", "dark": "#1F272D"},
-      "widgetBackgroundColor": {"light": "#FFFFFF", "dark": "#11171C"},
-      "widgetBorderColor": {"light": "#FFFFFF", "dark": "#11171C"},
-      "fontColor": {"light": "#11171C", "dark": "#E8ECF0"},
-      "selectionColor": {"light": "#2272B4", "dark": "#8ACAFF"},
-      "visualizationColors": ["#2272B4", "#FFA600", "#DE5582", "#4E5185", "#99DDB4", "#FF7054", "#995495"],
+      "canvasBackgroundColor": {
+        "light": "#F7F8FA",
+        "dark": "#1F272D"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#11171C",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#2272B4",
+        "#FFA600",
+        "#DE5582",
+        "#4E5185",
+        "#99DDB4",
+        "#FF7054",
+        "#995495"
+      ],
       "widgetHeaderAlignment": "LEFT"
     }
   }
