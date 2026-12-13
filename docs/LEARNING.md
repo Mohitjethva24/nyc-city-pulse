@@ -79,3 +79,72 @@ true median will once everything closes. So: use medians/percentiles, and always
 ### Columnar vs row-based JSON
 311 returns a list of row objects. Open-Meteo returns one array per variable (`time[]`, `rain_sum[]`, ...),
 all in the same order. To get rows, the arrays are zipped together by position (`arrays_zip` + `explode` in Spark).
+
+---
+
+## Phase 3: Extract
+
+### Backfill vs incremental
+- **Backfill**: load a historical range once (`--start 2026-09-14 --end 2026-12-12`).
+- **Incremental**: each daily run loads only what's new. The same script does both. Without `--start` it reads
+  the watermark from `state.json` and continues from there.
+
+### Watermark + lookback
+A **watermark** is "how far I've got", here `last_extracted_date`. A pure watermark would only fetch new days,
+but 311 rows change after creation, so every run also re-reads a **lookback** window (7 days).
+The start date is `min(watermark + 1, yesterday - 6)`, so missed runs are caught up automatically too.
+The watermark only moves forward, and only after the whole run succeeds.
+
+### Pagination
+The API returns at most 50,000 rows per call. We ask for page after page with `$offset` until a page comes back
+shorter than `$limit`. `$order=unique_key` keeps the order fixed so pages don't overlap or skip rows.
+
+### Half-open intervals
+A day is `created_date >= day AND created_date < next day`. Using `<` on the upper bound (not `<= 23:59:59`) means
+every timestamp belongs to exactly one day, with no gaps and no overlaps.
+
+### Retries with exponential backoff
+Public APIs sometimes throttle (HTTP 429) or fail (5xx). We retry those, waiting 2, 4, 8, 16 seconds. We don't retry
+other 4xx errors, because those mean our request is wrong and retrying won't help.
+
+### Immutable, versioned raw files
+Every run writes new file names (with a run id) and never overwrites. Auto Loader only notices *new* paths, so
+overwriting a file would hide the update from Bronze. Keeping every version also gives a full audit trail.
+
+### Atomic file writes
+`save_state` writes to `state.json.tmp` and then renames it over `state.json`. The rename happens in one step,
+so a crash can never leave a half-written state file.
+
+### Timezones
+"Yesterday" is computed in America/New_York with `zoneinfo`. GitHub runners use UTC, so for several hours each
+evening UTC is already on the next day. On Windows, `zoneinfo` needs the `tzdata` package for timezone data.
+
+---
+
+## Bronze, Silver, Gold in SQL
+
+### `read_files()` (Bronze)
+`SELECT * FROM read_files('/Volumes/.../nyc_311/*/*.json.gz', format => 'json')` reads every matching file into
+a table. It unzips `.gz` files, infers the columns, and adds `_rescued_data` for values that don't fit.
+`_metadata.file_path` is a hidden column holding each row's source file.
+
+### `CREATE OR REPLACE TABLE ... AS SELECT` (CTAS)
+This rebuilds a table from a query on every run. Simple and always correct, because it's a full refresh. It also
+makes the pipeline idempotent: running it twice gives the same tables.
+
+### Dedupe with `QUALIFY ROW_NUMBER()` (Silver)
+`ROW_NUMBER() OVER (PARTITION BY unique_key ORDER BY _source_file DESC)` numbers the copies of each request,
+newest file first. `QUALIFY ... = 1` keeps only the newest. `QUALIFY` filters on a window function the way
+`WHERE` filters on a normal column.
+
+### Quarantine
+Rows that break a rule go to a separate table with a `reject_reason` instead of disappearing. You can count them,
+look at them and fix them.
+
+### Window functions in Gold
+`RANK() OVER (PARTITION BY borough ORDER BY COUNT(*) DESC)` ranks complaint types inside each borough.
+`percentile_approx(x, 0.5)` is the median. `COUNT_IF(condition)` counts rows where a condition is true.
+
+### Data quality checks
+Each check counts "bad" rows (0 = PASS) and the results are stored in `audit.dq_results`. Typical checks: not
+null, unique keys, valid values, every day has weather, rejected rows under a threshold.

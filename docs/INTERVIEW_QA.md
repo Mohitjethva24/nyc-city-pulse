@@ -73,3 +73,67 @@ One limitation: the weather is a single point for the whole city, so I analyse i
 A: A null means no value. A placeholder is a string like "Unspecified" or "N/A" that means the same thing but
 looks like a real category. Left alone, "Unspecified" becomes a sixth borough on a chart. I turn placeholders
 into nulls in Silver and map them to an explicit "Unknown" member in Gold.
+
+---
+
+## Phase 3: Extract
+
+**Q: How does your incremental load work?**
+A: A watermark in `state.json` records the last day extracted. Each run starts from the earlier of "the day after
+the watermark" and "7 days ago", and ends at yesterday in New York time. The 7-day lookback re-pulls recent days
+because 311 records keep changing and the newest day is incomplete. The watermark only moves forward, and only
+after the whole run succeeds, so a crash never skips a day.
+
+**Q: What if the job doesn't run for two weeks?**
+A: The start date is `min(watermark + 1, yesterday - 6)`, so the next run covers the full gap automatically.
+No manual backfill is needed.
+
+**Q: You re-download the same days. How do you avoid duplicates?**
+A: I don't avoid them at extraction. Each run writes new, versioned file names, so Bronze keeps every version,
+append-only. Silver then dedupes on `unique_key`, keeping the newest version, and MERGEs into the target table.
+Duplicates are expected and handled in one well-defined place.
+
+**Q: Why not overwrite the file for a day when you re-pull it?**
+A: Auto Loader tracks which file paths it has already processed and ignores changes to existing paths by default.
+An overwritten file would never reach Bronze. New names also keep history, which helps with debugging.
+
+**Q: Why gzipped JSON Lines?**
+A: JSON Lines (one record per line) lets Spark split and read files in parallel. A single big JSON array needs
+multiLine mode, which is slower. Gzip cuts upload size about 10x, and Spark decompresses `.gz` automatically.
+
+**Q: How do you handle API failures?**
+A: Retries with exponential backoff on throttling (429), server errors (5xx) and network errors. Other 4xx errors
+fail immediately because they're bugs in my request. Pagination is ordered by `unique_key` so pages are stable.
+
+**Q: What's the weakness of your incremental design?**
+A: Changes to requests older than the 7-day lookback are missed. I measured that in profiling (about 12k rows from
+six weeks earlier changed in one week). The mitigation is an occasional deeper refresh with a longer window. A fully
+change-based alternative would query Socrata's `:updated_at` field. I chose `created_date` to keep one file per day
+and a simple design.
+
+---
+
+## Bronze, Silver, Gold and data quality
+
+**Q: Walk me through your pipeline.**
+A: Python scripts pull 311 requests and weather from two APIs, write one gzipped JSON Lines file per day, and upload
+them to a Unity Catalog Volume. Bronze loads the files as-is with `read_files`, plus the source file name. Silver
+casts types, normalizes complaint types, labels unknown boroughs, dedupes on `unique_key` and moves impossible rows
+to a rejected table. Gold has one table per business question. Finally, 8 data quality checks write PASS/FAIL to
+`audit.dq_results`.
+
+**Q: How do you dedupe?**
+A: `QUALIFY ROW_NUMBER() OVER (PARTITION BY unique_key ORDER BY _source_file DESC) = 1`. File names contain the
+extraction time, so the newest version of each request wins.
+
+**Q: Why rebuild the tables in full instead of loading incrementally?**
+A: At about 100k rows a full rebuild takes seconds, is always correct and is idempotent. For bigger data I would
+switch Bronze to Auto Loader (only new files) and Silver to MERGE (only changed keys).
+
+**Q: What did the data show?**
+A: Illegal Parking is the top complaint in every borough. NYPD closes requests fastest (median 1.6 hours), while
+HPD (172 h) and Parks (257 h) are much slower. Rainy days had a bit fewer requests than dry days, but 9 days is too
+few to draw a conclusion. I'd say that openly rather than overclaim.
+
+**Q: What would you add next?**
+A: A longer backfill with an app token, Auto Loader + MERGE, a scheduled job, a dashboard on the Gold tables, and pytest.

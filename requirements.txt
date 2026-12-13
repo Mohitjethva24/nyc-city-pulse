@@ -12,5 +12,9 @@ python-dotenv>=1.0
 # Official Databricks SDK, used to upload the daily JSON files to the Volume.
 databricks-sdk>=0.30
 
+# Timezone database. Windows has no built-in IANA timezones, and we need
+# "America/New_York" to work out what "yesterday" means in New York.
+tzdata>=2024.1
+
 # Unit tests for the extract and transformation helpers.
 pytest>=8.0

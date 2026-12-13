@@ -1,69 +1,124 @@
 # NYC City Pulse
 
-An end-to-end data engineering pipeline on real, messy public data: NYC 311 service requests joined with
-daily weather, built on Databricks with the medallion architecture.
-
-> **Status:** Phases 1 (setup) and 2 (data profiling) complete. Extraction, transformations and dashboard are in progress.
-> See [docs/data_profile.md](docs/data_profile.md) for what the raw data looks like and
-> [docs/data_dictionary.md](docs/data_dictionary.md) for every source field.
+A beginner-friendly, end-to-end data engineering project on real, messy public data: NYC 311 service requests
+joined with daily weather, built on Databricks (Free Edition) with the **medallion architecture**
+(Bronze → Silver → Gold).
 
 ## Business questions
 
 1. Which complaint types are most common in each borough?
-2. How quickly do city agencies respond and close requests?
-3. Does the weather (rain, heat, cold, snow) change what New Yorkers complain about?
+2. How quickly do city agencies close requests?
+3. Does the weather change what New Yorkers complain about?
 
 ## Architecture
 
 ```
 NYC 311 API ─┐
-             ├─> Python extract (local / GitHub Actions)
-Open-Meteo ──┘        │
+             ├─> Python extract scripts (run locally)
+Open-Meteo ──┘        │  one gzipped JSON Lines file per day
                       ▼
-        Unity Catalog Volume  /Volumes/city_pulse/bronze/landing   (raw JSON, one file per day)
+        Unity Catalog Volume  /Volumes/city_pulse/bronze/landing
                       │
-                      ▼
-   Bronze (raw, Auto Loader)  ->  Silver (clean, validated, deduped)  ->  Gold (star schema + aggregates)
-                                                                                  │
-                                                                                  ▼
-                                                                              Dashboard
+                      ▼   SQL files run on a serverless SQL warehouse (run_pipeline.py)
+   Bronze (raw + _source_file)  ->  Silver (clean, typed, deduped, rejects)  ->  Gold (3 answer tables)
+                                                                                    │
+                                                                                    ▼
+                                                                         audit.dq_results (8 checks)
+                                                                                    │
+                                                                                    ▼
+                                                                    AI/BI dashboard (dashboards/)
 ```
 
-The API calls run outside Databricks because Databricks Free Edition restricts outbound internet access.
+The API calls run on my laptop because Databricks Free Edition restricts outbound internet access.
 
 ## Tech stack
 
-Python, PySpark, Spark SQL, Databricks (Free Edition, serverless), Unity Catalog, Auto Loader, Delta Lake,
-Databricks Asset Bundles, Lakeflow Jobs, GitHub Actions, pytest.
+Python (requests, databricks-sdk), Databricks SQL, Unity Catalog (catalog, schemas, Volume), Delta tables.
 
 ## Repository layout
 
-| Folder | Contents |
+| Path | What it does |
 |---|---|
-| `extract/` | Python scripts that call the APIs and upload files to the Volume, plus `profile_sources.py` for data profiling |
-| `src/` | Databricks SQL and PySpark code for each pipeline step, numbered in run order |
-| `tests/` | pytest unit tests |
-| `dashboards/` | Dashboard definition |
-| `docs/` | Data profile, data dictionary, design decisions, learning notes |
-| `.github/workflows/` | Scheduled daily run |
+| `extract/fetch_311.py` | Downloads 311 requests, one file per day (backfill or incremental with a 7-day lookback) |
+| `extract/fetch_weather.py` | Downloads daily NYC weather, one file per day |
+| `extract/upload_to_volume.py` | Uploads new files to the landing Volume |
+| `extract/common.py` | Shared helpers: dates, file names, `state.json` watermark |
+| `extract/profile_sources.py` | One-off data profiling used to design the cleaning rules |
+| `src/00_setup_catalog.sql` | Creates the catalog, schemas and Volume |
+| `src/01_bronze.sql` | Loads raw files into Bronze tables with `read_files` |
+| `src/02_silver.sql` | Cleans, casts, dedupes and quarantines bad rows |
+| `src/03_gold.sql` | Builds one table per business question |
+| `src/04_data_quality.sql` | Runs 8 checks into `audit.dq_results` |
+| `dashboards/city_pulse.lvdash.json` | Databricks AI/BI dashboard on the 3 Gold tables |
+| `run_pipeline.py` | Runs all SQL files in order on the warehouse and prints the check results |
+| `docs/` | Data profile, data dictionary, decisions, learning notes, interview Q&A |
 
-## Local setup
+## How to run
 
 ```powershell
-# 1. Python environment
+# One-time setup
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+databricks auth login --host https://<your-workspace-url>     # creates the DEFAULT profile
 
-# 2. Secrets: copy the template and fill in your workspace URL and token
-copy .env.example .env
+# 1. Extract (first time: backfill a date range; afterwards: no arguments = incremental)
+python extract/fetch_311.py --start 2026-09-14 --end 2026-09-22
+python extract/fetch_weather.py --start 2026-09-14 --end 2026-12-12
 
-# 3. Databricks CLI
-winget install Databricks.DatabricksCLI
-databricks auth login --host https://<your-workspace-url>
+# 2. Upload new files to the Volume
+python extract/upload_to_volume.py
+
+# 3. Build Bronze, Silver, Gold and run the data quality checks
+python run_pipeline.py
 ```
 
-Then run `src/00_setup_catalog.sql` once in the Databricks SQL editor to create the catalog, schemas and Volume.
+**Dashboard:** create it from the JSON file with the Databricks CLI (run in Git Bash). The dashboard queries use
+plain table names, and `--dataset-catalog` / `--dataset-schema` tell it they live in `city_pulse.gold`:
+
+```bash
+databricks lakeview create --display-name "NYC City Pulse" --warehouse-id <warehouse-id> \
+  --dataset-catalog city_pulse --dataset-schema gold \
+  --serialized-dashboard "$(cat dashboards/city_pulse.lvdash.json)"
+```
+
+It shows 3 KPIs (total requests, requests per day, rainy days) and one section per business question,
+with a borough filter.
+
+## Results (data: 2026-09-14 to 2026-09-22, 9 days)
+
+| Layer | Table | Rows |
+|---|---|---|
+| Bronze | `bronze.nyc_311_raw` | 98,506 |
+| Silver | `silver.service_requests` | 98,454 |
+| Silver | `silver.service_requests_rejected` (closed before created) | 52 |
+| Silver | `silver.weather_daily` | 90 days |
+
+**1. Top complaint by borough:** Illegal Parking is #1 in every borough (Brooklyn 6,615 · Queens 4,918 ·
+Bronx 2,536 · Manhattan 2,223 · Staten Island 471).
+
+**2. Agency response times (median / p90 hours to close):** NYPD 1.6 / 7.6 · DSNY 38.1 / 125.4 · DEP 42.2 / 434.1 ·
+DOT 72.9 / 449.1 · HPD 171.6 / 537.7 · DPR 256.7 / 1,434.6.
+Medians are used because a few very slow requests would distort an average.
+
+**3. Weather:** the 3 rainy days averaged about 10,180 requests a day versus about 11,320 on the 6 dry days.
+Noise complaints were about the same. With only 9 days this is a hint, not a conclusion: more days are needed.
+
+All 8 data quality checks pass (`SELECT * FROM city_pulse.audit.dq_results`).
+
+## Data issues found and handled
+
+- HPD writes the same complaint type in UPPERCASE and Title Case (`HEAT/HOT WATER` / `Heat/Hot Water`): normalized in Silver.
+- Requests closed before they were created: moved to a rejected table with a `reject_reason`.
+- The same request appears in several files when days are re-pulled: deduped in Silver, newest file wins.
+- `Unspecified` borough: labelled `UNKNOWN` instead of counting as a sixth borough.
+
+More in [docs/data_profile.md](docs/data_profile.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Possible next steps
+
+Longer backfill (the extract supports it, but the API is slow without an app token), Auto Loader for incremental
+Bronze, a scheduled Lakeflow Job / GitHub Actions run, pytest tests.
 
 ## Data sources and credits
 
